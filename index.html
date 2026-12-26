@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="zh">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Blind-AB · Image studies</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #162720;
+      --paper: #f5f5ef;
+      --muted: #586860;
+      --accent: #ca491c;
+      --line: #d6dbd4;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      background: var(--paper);
+      color: var(--ink);
+      font:
+        16px/1.55 system-ui,
+        "PingFang SC",
+        sans-serif;
+      max-width: 1260px;
+      padding: 0 4vw 48px;
+    }
+    header,
+    nav,
+    .row,
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    nav,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      font-size: 22px;
+      letter-spacing: -1px;
+      font-weight: 750;
+    }
+    .mark {
+      width: 36px;
+      height: 29px;
+      display: inline-block;
+      background: linear-gradient(
+        90deg,
+        var(--ink) 46%,
+        transparent 46% 54%,
+        var(--accent) 54%
+      );
+      border-radius: 100px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: clamp(32px, 4vw, 55px);
+      letter-spacing: -0.05em;
+      line-height: 1.15;
+      margin: 13px 0;
+    }
+    h2 {
+      letter-spacing: -0.03em;
+      font-size: 26px;
+    }
+    p,
+    small {
+      color: var(--muted);
+    }
+    small {
+      font-size: 14px;
+    }
+    .tag {
+      font:
+        600 13px ui-monospace,
+        monospace;
+      color: var(--accent);
+      letter-spacing: 1.8px;
+    }
+    main {
+      padding-top: 34px;
+    }
+    button,
+    .pick {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 9px;
+      cursor: pointer;
+      color: inherit;
+      font: 600 15px system-ui;
+      padding: 11px 18px;
+      transition: background-color 0.15s;
+    }
+    button:hover:enabled,
+    .pick:hover {
+      background: #e4e9df;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button:focus-visible,
+    .pick:focus-within {
+      outline: 3px solid #618978;
+      outline-offset: 2px;
+    }
+    .primary {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .primary:hover:enabled {
+      background: #315541;
+    }
+    .plain {
+      background: none;
+      border: none;
+      padding: 6px 9px;
+    }
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 23px 0;
+    }
+    .pick {
+      position: relative;
+      overflow: hidden;
+      background: #fff;
+      padding: 34px 27px;
+      display: flex;
+      align-items: flex-start;
+      gap: 19px;
+    }
+    .pick input {
+      position: absolute;
+      opacity: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .pick b {
+      display: block;
+      font-size: 22px;
+    }
+    .pick strong {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #e1ece4;
+      color: #216044;
+      font: 600 22px ui-monospace;
+    }
+    .pick:last-child strong {
+      color: #a24420;
+      background: #faeadc;
+    }
+    #setup {
+      max-width: 980px;
+      margin: 6vh auto 0;
+    }
+    .cta {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    #message {
+      color: #a32b16;
+      margin-top: 16px;
+    }
+    figure {
+      margin: 0;
+      position: relative;
+      background: #18231f;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    figure img {
+      display: block;
+      width: 100%;
+      height: clamp(220px, 45vh, 620px);
+      object-fit: contain;
+      cursor: zoom-in;
+    }
+    figcaption {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      background: #101c18dc;
+      color: #fff;
+      padding: 4px 12px;
+      font-size: 14px;
+      border-radius: 5px;
+      pointer-events: none;
+    }
+    progress {
+      accent-color: var(--accent);
+      height: 7px;
+      width: 100%;
+    }
+    .ballot {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: minmax(130px, 2fr) repeat(3, 1fr);
+      align-items: center;
+      margin: 10px 0;
+    }
+    .ballot button[aria-pressed="true"] {
+      background: #245540;
+      color: #fff;
+      border-color: #245540;
+    }
+    nav {
+      margin-top: 20px;
+    }
+    #results {
+      max-width: 780px;
+      margin: 40px auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 25px 0;
+      text-align: center;
+    }
+    td,
+    th {
+      padding: 15px 4px;
+      border-bottom: 1px solid var(--line);
+    }
+    th:first-child {
+      text-align: left;
+    }
+    dialog {
+      background: #12211c;
+      border: 0;
+      padding: 0;
+      max-width: 97vw;
+      border-radius: 10px;
+    }
+    dialog::backdrop {
+      background: #000c;
+    }
+    dialog img {
+      display: block;
+      max-width: 94vw;
+      max-height: 90vh;
+      cursor: zoom-out;
+    }
+    #demoArt {
+      display: block;
+      margin-top: 42px;
+      width: 100%;
+      border-radius: 14px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 660px) {
+      header {
+        padding: 14px 0;
+      }
+      .brand {
+        font-size: 19px;
+      }
+      main {
+        padding-top: 20px;
+      }
+      #setup {
+        margin-top: 2vh;
+      }
+      .two {
+        gap: 6px;
+        margin: 16px 0;
+      }
+      .pick {
+        padding: 15px 10px;
+        display: block;
+      }
+      .pick b {
+        font-size: 16px;
+        margin-top: 8px;
+      }
+      .pick strong {
+        width: 35px;
+        height: 35px;
+        font-size: 16px;
+      }
+      .ballot {
+        grid-template-columns: 1.16fr repeat(3, 1fr);
+        gap: 5px;
+        font-size: 13px;
+      }
+      button {
+        font-size: 14px;
+        padding: 10px 8px;
+      }
+      figure img {
+        height: 34vh;
+      }
+      small {
+        font-size: 12px;
+      }
+      nav {
+        flex-wrap: wrap;
+      }
+      figcaption {
+        padding: 3px 7px;
+        left: 5px;
+        top: 5px;
+        font-size: 11px;
+      }
+      #demoArt {
+        margin-top: 22px;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand"><i class="mark"></i>Blind-AB</div>
+    <div class="row">
+      <small data-i="offline"></small><button id="lang" class="plain"></button>
+    </div>
+  </header>
+  <main>
+    <section id="setup">
+      <div class="tag">01 / 02 &nbsp; · &nbsp; A + B</div>
+      <h1 data-i="title"></h1>
+      <p data-i="intro"></p>
+      <div class="two">
+        <label class="pick"
+          ><strong>A</strong
+          ><span
+            ><b data-i="chooseA"></b
+            ><small id="aCount">PNG · JPEG · WebP</small></span
+          ><input
+            type="file"
+            id="a"
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+        /></label>
+        <label class="pick"
+          ><strong>B</strong
+          ><span
+            ><b data-i="chooseB"></b
+            ><small id="bCount">PNG · JPEG · WebP</small></span
+          ><input
+            type="file"
+            id="b"
+            multiple
+            accept="image/png,image/jpeg,image/webp"
+        /></label>
+      </div>
+      <div class="cta">
+        <button id="start" class="primary" disabled data-i="start"></button
+        ><button id="demo" data-i="demo"></button
+        ><small data-i="resume"></small>
+      </div>
+      <svg
+        id="demoArt"
+        viewBox="0 0 1000 142"
+        role="img"
+        aria-label="A landscape arranged two ways"
+      >
+        <defs>
+          <g id="isle">
+            <path
+              fill="#718c75"
+              d="M0 130L106 48 168 96 259 19 411 132 500 65V150H0Z"
+            />
+            <path
+              fill="#204937"
+              d="M0 75L88 112 151 89 216 120 363 65 500 136V150H0Z"
+            />
+            <path fill="#142f28" d="M0 108L95 145 317 123 500 95V150H0Z" />
+          </g>
+        </defs>
+        <rect width="496" height="142" fill="#ebdcb4" />
+        <circle cx="356" cy="58" r="34" fill="#cb5126" />
+        <use href="#isle" transform="scale(.992 1)" />
+        <rect x="504" width="496" height="142" fill="#e5e5ca" />
+        <circle cx="670" cy="55" r="27" fill="#ca481e" />
+        <use href="#isle" transform="translate(1000 41) scale(-.992 .72)" />
+      </svg>
+    </section>
+    <section id="vote" hidden>
+      <div class="row">
+        <h2 id="counter"></h2>
+        <small data-i="hint"></small>
+      </div>
+      <progress id="progress"></progress>
+      <div class="two">
+        <figure>
+          <img id="left" alt="Left" tabindex="0" />
+          <figcaption data-i="left"></figcaption>
+        </figure>
+        <figure>
+          <img id="right" alt="Right" tabindex="0" />
+          <figcaption data-i="right"></figcaption>
+        </figure>
+      </div>
+      <div id="fields"></div>
+      <nav>
+        <button id="prev" data-i="prev"></button><small id="state"></small
+        ><button id="next" class="primary"></button>
+      </nav>
+    </section>
+    <section id="results" hidden>
+      <div class="tag">02 / 02</div>
+      <h1 data-i="results"></h1>
+      <p id="total"></p>
+      <table>
+        <thead>
+          <tr>
+            <th data-i="criterion"></th>
+            <th>A</th>
+            <th data-i="tie"></th>
+            <th>B</th>
+          </tr>
+        </thead>
+        <tbody id="scores"></tbody>
+      </table>
+      <div class="cta">
+        <button id="export" class="primary" data-i="export"></button
+        ><button id="new" data-i="new"></button>
+      </div>
+    </section>
+    <p id="message" role="alert"></p>
+  </main>
+  <dialog id="zoom"><img id="large" alt="Zoom" /></dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    let chinese = navigator.language.startsWith("zh");
+    const dict = {
+      offline: ["本机离线", "Offline"],
+      title: ["先看图，再看答案。", "See the images first."],
+      intro: [
+        "从两个文件夹各选一组同名图片。系统会打乱题目和左右顺序，完成后再揭晓每张图来自哪组。",
+        "Select matching filenames from two folders. Pair order and sides are randomized. The key stays hidden until you finish.",
+      ],
+      chooseA: ["选择 A 组图片", "Choose set A"],
+      chooseB: ["选择 B 组图片", "Choose set B"],
+      start: ["开始盲测 →", "Start study →"],
+      demo: ["试做 3 题", "Try 3 examples"],
+      resume: [
+        "重选相同文件可恢复进度。",
+        "Reselect the same files to resume.",
+      ],
+      left: ["左图", "Left"],
+      right: ["右图", "Right"],
+      tie: ["平局", "Tie"],
+      layout: ["构图", "Composition"],
+      style: ["风格", "Style"],
+      overall: ["总体偏好", "Overall"],
+      prev: ["← 上一题", "← Back"],
+      next: ["下一题 →", "Next →"],
+      finish: ["揭晓结果", "Reveal results"],
+      results: ["盲测结果", "Your results"],
+      criterion: ["评价项", "Criterion"],
+      export: ["导出 JSON", "Export JSON"],
+      new: ["返回首页", "Home"],
+      saved: ["已在本机保存", "Saved locally"],
+      memory: ["仅此标签页有效", "This tab only"],
+      hint: [
+        "点击图片放大 · 每行选一次",
+        "Click to enlarge · One vote per row",
+      ],
+      pairs: [" 组对照", " pairs"],
+      error: [
+        "文件名需一一对应，且不能重复。仅支持 PNG、JPEG、WebP。",
+        "Use unique matching filenames in PNG, JPEG or WebP.",
+      ],
+      broken: [
+        "图片无法解码，请更换文件并刷新页面。",
+        "Unable to decode a file. Reload with valid images.",
+      ],
+      files: [" 张已选", " selected"],
+      busy: ["正在检查图片…", "Checking images…"],
+    };
+    const t = (key) => dict[key][chinese ? 0 : 1];
+    const dims = ["layout", "style", "overall"],
+      sides = ["left", "tie", "right"];
+    let session = null,
+      files = [],
+      key = "",
+      persisted = false,
+      urls = [],
+      pending = false,
+      loaded = false;
+    function language() {
+      document.documentElement.lang = chinese ? "zh" : "en";
+      $("lang").textContent = chinese ? "English" : "中文";
+      document
+        .querySelectorAll("[data-i]")
+        .forEach((el) => (el.textContent = t(el.dataset.i)));
+      counts();
+      if (!$("vote").hidden) ballot();
+      if (!$("results").hidden) reveal();
+    }
+    function counts() {
+      for (const id of ["a", "b"]) {
+        const n = $(id).files.length;
+        $(id + "Count").textContent = n ? n + t("files") : "PNG · JPEG · WebP";
+      }
+      $("start").disabled =
+        pending || !$("a").files.length || !$("b").files.length;
+      $("demo").disabled = pending;
+    }
+    function matchFiles(a, b) {
+      const map = (items) => new Map(items.map((f) => [f.name, f]));
+      const m = map(a),
+        n = map(b);
+      if (
+        !m.size ||
+        m.size !== n.size ||
+        a.length !== m.size ||
+        b.length !== n.size ||
+        [...m.keys()].some((k) => !n.has(k) || !/[.](png|jpe?g|webp)$/i.test(k))
+      )
+        throw Error("pair");
+      return [...m.keys()].sort().map((k) => [m.get(k), n.get(k)]);
+    }
+    function randomSession(n) {
+      const order = Array.from({ length: n }, (_, i) => ({
+        index: i,
+        flip: Math.random() < 0.5,
+        answers: {},
+      }));
+      for (let i = n - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return { order, cursor: 0, done: false };
+    }
+    function save() {
+      persisted = false;
+      if (key)
+        try {
+          localStorage.setItem(key, JSON.stringify(session));
+          persisted = true;
+        } catch {}
+    }
+    async function digest(blob) {
+      return Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()),
+        ),
+        (n) => n.toString(16).padStart(2, "0"),
+      ).join("");
+    }
+    async function begin(a, b) {
+      if (pending) return;
+      pending = true;
+      counts();
+      $("message").textContent = t("busy");
+      try {
+        files = matchFiles(a, b);
+        session = randomSession(files.length);
+        key = "";
+        if (crypto.subtle) {
+          const ids = [];
+          for (const [x, y] of files)
+            ids.push([x.name, await digest(x), await digest(y)]);
+          key =
+            "blind-ab-v1-" + (await digest(new Blob([JSON.stringify(ids)])));
+          try {
+            const prev = JSON.parse(localStorage.getItem(key));
+            if (
+              prev &&
+              !prev.done &&
+              prev.order.length === files.length &&
+              prev.order[prev.cursor]
+            )
+              session = prev;
+          } catch {}
+        }
+        $("message").textContent = "";
+        $("setup").hidden = true;
+        $("vote").hidden = false;
+        save();
+        await show();
+      } catch (e) {
+        $("message").textContent = t(e.message === "pair" ? "error" : "broken");
+      } finally {
+        pending = false;
+        counts();
+      }
+    }
+    function clearImages() {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls = [];
+    }
+    async function show() {
+      const row = session.order[session.cursor];
+      clearImages();
+      loaded = false;
+      $("message").textContent = "";
+      ballot();
+      urls = files[row.index].map((f) => URL.createObjectURL(f));
+      try {
+        await Promise.all(
+          [0, 1].map((i) => {
+            const img = $(i ? "right" : "left");
+            img.src = urls[row.flip ? 1 - i : i];
+            return img.decode();
+          }),
+        );
+        loaded = true;
+        ballot();
+      } catch {
+        $("message").textContent = t("broken");
+      }
+    }
+    function ballot() {
+      const row = session.order[session.cursor];
+      $("counter").textContent = session.cursor + 1 + " / " + files.length;
+      $("progress").max = files.length;
+      $("progress").value = session.order.filter((x) =>
+        dims.every((d) => x.answers[d]),
+      ).length;
+      $("prev").disabled = session.cursor === 0 || !loaded;
+      $("state").textContent = t(persisted ? "saved" : "memory");
+      $("next").textContent = t(
+        session.cursor === files.length - 1 ? "finish" : "next",
+      );
+      $("next").disabled = !loaded || !dims.every((d) => row.answers[d]);
+      $("fields").replaceChildren();
+      for (const d of dims) {
+        const box = document.createElement("div");
+        box.className = "ballot";
+        const title = document.createElement("strong");
+        title.textContent = t(d);
+        box.append(title);
+        for (const side of sides) {
+          const btn = document.createElement("button");
+          btn.textContent = t(side);
+          btn.disabled = !loaded;
+          btn.setAttribute("aria-label", t(d) + " · " + t(side));
+          btn.setAttribute("aria-pressed", row.answers[d] === side);
+          btn.onclick = () => {
+            row.answers[d] = side;
+            save();
+            ballot();
+            $("fields")
+              .querySelectorAll("button")
+              [
+                dims.indexOf(d) * 3 + sides.indexOf(side)
+              ].focus({ preventScroll: true });
+          };
+          box.append(btn);
+        }
+        $("fields").append(box);
+      }
+    }
+    function report() {
+      const stats = Object.fromEntries(
+        dims.map((d) => [d, { A: 0, tie: 0, B: 0 }]),
+      );
+      const rows = session.order.map(({ index, flip, answers }) => {
+        const votes = {};
+        for (const d of dims) {
+          const answer = answers[d];
+          if (!sides.includes(answer)) throw Error("Incomplete vote");
+          const win =
+            answer === "tie"
+              ? "tie"
+              : (answer === "right") === flip
+                ? "A"
+                : "B";
+          stats[d][win]++;
+          votes[d] = win;
+        }
+        return { pair: index + 1, left: flip ? "B" : "A", votes };
+      });
+      return {
+        version: 1,
+        pair_order:
+          "Filename order, sorted by UTF-16 code units, starting at 1",
+        stats,
+        rows,
+      };
+    }
+    function reveal() {
+      const { stats, rows } = report();
+      $("total").textContent = rows.length + t("pairs");
+      $("scores").replaceChildren();
+      for (const d of dims) {
+        const tr = $("scores").insertRow();
+        for (const v of [t(d), stats[d].A, stats[d].tie, stats[d].B])
+          tr.insertCell().textContent = v;
+      }
+      $("vote").hidden = true;
+      $("results").hidden = false;
+    }
+    function demoFile(i, j) {
+      const canvas = document.createElement("canvas");
+      canvas.width = 720;
+      canvas.height = 500;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = ["#ecd6a3", "#e5dfd4", "#deb8a0"][i];
+      ctx.fillRect(0, 0, 720, 500);
+      ctx.fillStyle = j ? "#b34321" : "#d56e31";
+      ctx.beginPath();
+      ctx.arc(
+        140 + j * 342 + i * 28,
+        112 + i * 24,
+        j ? 62 : 77,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fill();
+      for (let k = 0; k < 4; k++) {
+        ctx.fillStyle = ["#9caf90", "#72866e", "#396358", "#18372e"][k];
+        ctx.beginPath();
+        ctx.moveTo(0, 500);
+        for (let x = 0; x <= 720; x += 6)
+          ctx.lineTo(
+            x,
+            234 +
+              60 * k +
+              52 * Math.cos(x / 88 + k * 1.5 + i + j * 0.9) +
+              15 * Math.sin(x / 40 + i),
+          );
+        ctx.lineTo(720, 500);
+        ctx.fill();
+      }
+      return new Promise((resolve) =>
+        canvas.toBlob((b) =>
+          resolve(new File([b], i + ".png", { type: "image/png" })),
+        ),
+      );
+    }
+    $("a").onchange = $("b").onchange = counts;
+    $("demo").onclick = async () =>
+      begin(
+        await Promise.all([0, 1, 2].map((i) => demoFile(i, 0))),
+        await Promise.all([0, 1, 2].map((i) => demoFile(i, 1))),
+      );
+    $("start").onclick = () => begin([...$("a").files], [...$("b").files]);
+    $("lang").onclick = () => {
+      chinese = !chinese;
+      language();
+    };
+    $("prev").onclick = () => {
+      session.cursor--;
+      save();
+      show();
+    };
+    $("next").onclick = () => {
+      if (session.cursor === files.length - 1) {
+        session.done = true;
+        save();
+        clearImages();
+        reveal();
+      } else {
+        session.cursor++;
+        save();
+        show();
+      }
+    };
+    $("new").onclick = () => location.reload();
+    $("export").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(report(), null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.download = "blind-ab-results.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    };
+    for (const id of ["left", "right"]) {
+      $(id).onclick = () => {
+        if (loaded) {
+          $("large").src = $(id).src;
+          $("zoom").showModal();
+        }
+      };
+      $(id).onkeydown = (e) => {
+        if (e.key === "Enter") $(id).click();
+      };
+    }
+    $("zoom").onclick = () => $("zoom").close();
+    language();
+  </script>
+</html>
